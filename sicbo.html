@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SicBo"/>
+<meta name="theme-color" content="#080810"/>
+<title>🎲 SicBo Ultra</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    min-height:100vh;min-height:100dvh;
+    background:#080810;color:#ddd8cc;
+    font-family:'Courier New',monospace;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  button{cursor:pointer;font-family:'Courier New',monospace;}
+  button:active{opacity:.75;transform:scale(.96);}
+
+  /* HEADER */
+  #header{
+    padding:10px 14px 6px;background:#0e0e1a;
+    border-bottom:1px solid #1a1a2e;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  #header .title-block .sub{font-size:10px;letter-spacing:4px;color:#ff2d55;}
+  #header .title-block .main{font-size:20px;font-weight:900;color:#fff;letter-spacing:1px;}
+  #header .nivel-badge{
+    font-size:11px;border-radius:4px;padding:2px 8px;font-weight:700;letter-spacing:1px;
+    border-width:1px;border-style:solid;
+  }
+  #header .nivel-sub{font-size:11px;color:#555;margin-top:2px;text-align:right;}
+
+  /* ABAS */
+  #tabs{display:flex;background:#0e0e1a;border-bottom:1px solid #1a1a2e;flex-shrink:0;}
+  .tab{
+    flex:1;padding:8px 0;border:none;background:transparent;
+    font-family:'Courier New',monospace;font-size:11px;letter-spacing:3px;
+    text-transform:uppercase;font-weight:700;color:#555;
+    border-bottom:2px solid transparent;transition:all .2s;
+  }
+  .tab.ativo{background:#16161e;color:#ff2d55;border-bottom:2px solid #ff2d55;}
+
+  /* CONTEÚDO */
+  #content{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* ABA DADOS */
+  #aba-dados{flex:1;display:flex;flex-direction:column;padding:10px 12px;gap:10px;overflow:hidden;}
+
+  /* Seleção atual */
+  #selecao{
+    background:#12121c;border:1px solid #222;border-radius:10px;
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  .slot{
+    width:44px;height:44px;border-radius:8px;
+    background:#0a0a14;border:1px dashed #333;
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+    transition:all .2s;
+  }
+  .slot.cheio{background:#1e1e2e;border:1px solid #ff2d5566;filter:drop-shadow(0 0 6px #ff2d5544);}
+  .slots{display:flex;gap:8px;align-items:center;}
+  .btns-acao{display:flex;gap:6px;}
+  #btn-del{
+    background:#1e1e2e;border:1px solid #333;border-radius:6px;
+    color:#888;font-size:18px;width:38px;height:38px;
+  }
+  #btn-ok{
+    background:#1a1a22;border:none;border-radius:6px;
+    color:#444;font-size:15px;font-weight:900;width:52px;height:38px;
+    transition:background .2s,color .2s;
+  }
+  #btn-ok.pronto{background:#ff2d55;color:#fff;}
+
+  /* Teclado dados */
+  #teclado{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex-shrink:0;
+  }
+  .dado-btn{
+    background:#13131f;border:1px solid #222;border-radius:12px;
+    padding:14px 0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;
+    transition:all .15s;
+  }
+  .dado-btn.sel{background:#ff2d5518;border:2px solid #ff2d55aa;}
+  .dado-btn .face{font-size:40px;line-height:1;}
+  .dado-btn .label{font-size:11px;color:#555;font-weight:700;}
+  .dado-btn.sel .label{color:#ff2d55;}
+
+  /* Mini log */
+  #mini-log{
+    flex:1;background:#0a0a12;border:1px solid #1a1a28;
+    border-radius:8px;padding:8px 10px;overflow-y:auto;
+    font-size:11px;min-height:60px;
+  }
+  .log-vazio{color:#333;text-align:center;padding-top:16px;}
+  .log-linha{padding:2px 0;border-bottom:1px solid #111;}
+  .log-normal{color:#666;}
+  .log-triplo{color:#ff2d55;}
+  .log-alerta{color:#ff9f0a;}
+
+  /* ABA STATS */
+  #aba-stats{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px;}
+  .card{background:#12121c;border:1px solid #1e1e2e;border-radius:10px;padding:10px 12px;}
+  .card-titulo{font-size:10px;letter-spacing:3px;color:#555;margin-bottom:8px;}
+
+  /* Somas */
+  #grid-somas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .soma-item{border-radius:8px;padding:10px 6px;text-align:center;}
+  .soma-val{font-size:20px;font-weight:900;}
+  .soma-atr{font-size:14px;color:#aaa;}
+  .soma-lvl{font-size:9px;letter-spacing:1px;}
+
+  /* Faces */
+  #grid-faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+  .face-item{border-radius:8px;padding:8px 4px;text-align:center;}
+  .face-icon{font-size:22px;}
+  .face-pct{font-size:11px;font-weight:700;}
+  .face-tc{font-size:10px;}
+  #face-hint{margin-top:8px;font-size:11px;color:#ff9f0a;border-top:1px solid #1e1e2e;padding-top:6px;}
+
+  /* Histórico */
+  #grid-hist{display:flex;flex-wrap:wrap;gap:4px;}
+  .hist-item{
+    border-radius:6px;padding:3px 7px;font-size:11px;
+    background:#1a1a24;border:1px solid #252530;color:#666;
+  }
+  .hist-item.triplo{background:#ff2d5522;border-color:#ff2d55;color:#ff2d55;}
+
+  /* RODAPÉ */
+  #footer{padding:6px;font-size:9px;color:#2a2a3a;text-align:center;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="title-block">
+    <div class="sub">ANALISADOR</div>
+    <div class="main">🎲 SIC BO</div>
+  </div>
+  <div>
+    <div id="nivel-badge" class="nivel-badge">BAIXO</div>
+    <div id="nivel-sub" class="nivel-sub">Triplo: 0r / 36</div>
+  </div>
+</div>
+
+<!-- ABAS -->
+<div id="tabs">
+  <button class="tab ativo" onclick="trocarAba('dados')">🎲 DADOS</button>
+  <button class="tab" onclick="trocarAba('stats')">📊 STATS</button>
+</div>
+
+<!-- CONTEÚDO -->
+<div id="content">
+
+  <!-- ABA DADOS -->
+  <div id="aba-dados">
+    <div id="selecao">
+      <div class="slots">
+        <div class="slot" id="slot0"></div>
+        <div class="slot" id="slot1"></div>
+        <div class="slot" id="slot2"></div>
+      </div>
+      <div class="btns-acao">
+        <button id="btn-del" onclick="remover()">⌫</button>
+        <button id="btn-ok" onclick="confirmar()">OK</button>
+      </div>
+    </div>
+
+    <div id="teclado">
+      <button class="dado-btn" id="dado1" onclick="tocar(1)"><span class="face">⚀</span><span class="label">1</span></button>
+      <button class="dado-btn" id="dado2" onclick="tocar(2)"><span class="face">⚁</span><span class="label">2</span></button>
+      <button class="dado-btn" id="dado3" onclick="tocar(3)"><span class="face">⚂</span><span class="label">3</span></button>
+      <button class="dado-btn" id="dado4" onclick="tocar(4)"><span class="face">⚃</span><span class="label">4</span></button>
+      <button class="dado-btn" id="dado5" onclick="tocar(5)"><span class="face">⚄</span><span class="label">5</span></button>
+      <button class="dado-btn" id="dado6" onclick="tocar(6)"><span class="face">⚅</span><span class="label">6</span></button>
+    </div>
+
+    <div id="mini-log"><div class="log-vazio">Toque nos dados para começar…</div></div>
+  </div>
+
+  <!-- ABA STATS -->
+  <div id="aba-stats" style="display:none;">
+    <div class="card">
+      <div class="card-titulo">SOMAS EM FOCO</div>
+      <div id="grid-somas"></div>
+    </div>
+    <div class="card">
+      <div class="card-titulo">MATURIDADE POR FACE</div>
+      <div id="grid-faces"></div>
+      <div id="face-hint" style="display:none;"></div>
+    </div>
+    <div class="card">
+      <div class="card-titulo" id="hist-titulo">HISTÓRICO — 0 rodadas</div>
+      <div id="grid-hist"><div style="color:#333;font-size:11px;">Nenhuma rodada ainda.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="footer">Análise estatística · fins educacionais · jogue com responsabilidade</div>
+
+<script>
+const FACES = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+const MEDIA_TRIPLO = 36;
+const SOMAS_FOCO = [4,5,6,15,16,17];
+const MEDIA_SOMA = {4:72,5:36,6:18,7:12,8:8,9:7,10:6,11:6,12:7,13:8,14:12,15:18,16:36,17:72};
+
+let selecionados = [];
+let historico = [];
+let logs = [];
+let atrasoTriplo = 0;
+let atrasoSoma = Object.fromEntries(SOMAS_FOCO.map(s=>[s,0]));
+let contFace = {1:0,2:0,3:0,4:0,5:0,6:0};
+let contTriplo = {1:0,2:0,3:0,4:0,5:0,6:0};
+
+function nivelAtraso(atraso, media) {
+  const r = atraso / media;
+  if (r >= 2.5) return {label:"CRÍTICO", cor:"#ff2d55"};
+  if (r >= 1.5) return {label:"ALTO",    cor:"#ff9f0a"};
+  if (r >= 0.8) return {label:"MÉDIO",   cor:"#ffd60a"};
+  return              {label:"BAIXO",   cor:"#30d158"};
+}
+
+function tocar(v) {
+  if (selecionados.length >= 3) return;
+  selecionados.push(v);
+  renderSlots();
+}
+
+function remover() {
+  selecionados.pop();
+  renderSlots();
+}
+
+function renderSlots() {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById("slot"+i);
+    el.textContent = selecionados[i] ? FACES[selecionados[i]-1] : "";
+    el.className = "slot" + (selecionados[i] ? " cheio" : "");
+  }
+  // botões dado
+  for (let v = 1; v <= 6; v++) {
+    const cnt = selecionados.filter(x=>x===v).length;
+    const btn = document.getElementById("dado"+v);
+    btn.className = "dado-btn" + (cnt > 0 ? " sel" : "");
+    btn.querySelector(".label").textContent = cnt > 0 ? `×${cnt}` : v;
+    btn.style.opacity = (selecionados.length >= 3 && cnt === 0) ? "0.4" : "1";
+  }
+  // botão OK
+  const ok = document.getElementById("btn-ok");
+  ok.className = "btn-ok" + (selecionados.length === 3 ? " pronto" : "");
+  ok.style.background = selecionados.length === 3 ? "#ff2d55" : "#1a1a22";
+  ok.style.color = selecionados.length === 3 ? "#fff" : "#444";
+}
+
+function addLog(msg, tipo) {
+  logs.unshift({msg, tipo});
+  if (logs.length > 80) logs.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById("mini-log");
+  if (logs.length === 0) {
+    el.innerHTML = '<div class="log-vazio">Toque nos dados para começar…</div>';
+    return;
+  }
+  el.innerHTML = logs.map(l =>
+    `<div class="log-linha log-${l.tipo}">${l.msg}</div>`
+  ).join("");
+}
+
+function confirmar() {
+  if (selecionados.length !== 3) return;
+  const dados = [...selecionados];
+  const soma = dados.reduce((a,b)=>a+b,0);
+  const eTriplo = dados[0]===dados[1] && dados[1]===dados[2];
+  const face = dados[0];
+  const rodada = historico.length + 1;
+
+  dados.forEach(d => contFace[d]++);
+
+  if (eTriplo) {
+    contTriplo[face]++;
+    addLog(`🔥 TRIPLO DE ${face}! Zerado após ${atrasoTriplo} rodadas.`, "triplo");
+    atrasoTriplo = 0;
+  } else {
+    atrasoTriplo++;
+  }
+
+  SOMAS_FOCO.forEach(s => { soma===s ? (atrasoSoma[s]=0) : atrasoSoma[s]++; });
+
+  // alertas convergência
+  for (let f = 1; f <= 6; f++) {
+    const freq = (contFace[f] / (rodada*3)) * 100;
+    if (freq >= 35 && contTriplo[f] === 0 && rodada >= 20)
+      addLog(`⚠️ Face ${f}: ${freq.toFixed(0)}% dos dados — ZERO triplos! Convergência.`, "alerta");
+  }
+
+  // alertas atraso crítico
+  SOMAS_FOCO.forEach(s => {
+    if (atrasoSoma[s] === Math.floor((MEDIA_SOMA[s]||36)*2))
+      addLog(`🚨 SOMA ${s}: ${atrasoSoma[s]} rodadas sem cair!`, "alerta");
+  });
+  if (atrasoTriplo === Math.floor(MEDIA_TRIPLO*2))
+    addLog(`🚨 TRIPLO: ${atrasoTriplo} rodadas sem nenhum!`, "alerta");
+
+  addLog(`[${rodada}] ${dados.map(d=>FACES[d-1]).join(" ")} Σ${soma}${eTriplo?" ✨":""}`, eTriplo?"triplo":"normal");
+
+  historico.push({dados, soma, eTriplo, rodada});
+  selecionados = [];
+  renderSlots();
+  renderHeader();
+  if (document.getElementById("aba-stats").style.display !== "none") renderStats();
+}
+
+function renderHeader() {
+  const {label, cor} = nivelAtraso(atrasoTriplo, MEDIA_TRIPLO);
+  const badge = document.getElementById("nivel-badge");
+  badge.textContent = label;
+  badge.style.color = cor;
+  badge.style.borderColor = cor;
+  badge.style.background = cor+"22";
+  document.getElementById("nivel-sub").textContent = `Triplo: ${atrasoTriplo}r / ${MEDIA_TRIPLO}`;
+}
+
+function renderStats() {
+  const total = historico.length;
+
+  // Somas foco
+  document.getElementById("grid-somas").innerHTML = SOMAS_FOCO.map(s => {
+    const {label,cor} = nivelAtraso(atrasoSoma[s], MEDIA_SOMA[s]);
+    return `<div class="soma-item" style="background:${cor}11;border:1px solid ${cor}33;">
+      <div class="soma-val" style="color:${cor}">Σ${s}</div>
+      <div class="soma-atr">${atrasoSoma[s]}r</div>
+      <div class="soma-lvl" style="color:${cor}">${label}</div>
+    </div>`;
+  }).join("");
+
+  // Faces maturidade
+  const facesMat = [1,2,3,4,5,6].map(f => {
+    const freq = total > 0 ? (contFace[f]/(total*3))*100 : 0;
+    const tc = contTriplo[f]||0;
+    return {face:f, freq, tc, score: freq*(tc===0?2:1/(tc+1))};
+  }).sort((a,b)=>b.score-a.score);
+
+  document.getElementById("grid-faces").innerHTML = facesMat.map(({face,freq,tc},i) => {
+    const dest = i===0 && total>=10;
+    return `<div class="face-item" style="background:${dest?"#ff2d5518":"#1a1a24"};border:1px solid ${dest?"#ff2d55":"#252530"};">
+      <div class="face-icon" style="filter:${dest?"drop-shadow(0 0 6px #ff2d55)":"none"}">${FACES[face-1]}</div>
+      <div class="face-pct" style="color:${dest?"#ff2d55":"#888"}">${freq.toFixed(0)}%</div>
+      <div class="face-tc" style="color:${tc===0?"#ff9f0a":"#30d158"}">${tc}×</div>
+    </div>`;
+  }).join("");
+
+  const hint = document.getElementById("face-hint");
+  if (total >= 10) {
+    hint.style.display = "block";
+    hint.innerHTML = `🎯 Mais madura: <strong style="color:#fff">${facesMat[0].face}</strong> — ${facesMat[0].freq.toFixed(1)}% / ${facesMat[0].tc} triplo(s)`;
+  } else {
+    hint.style.display = "none";
+  }
+
+  // Histórico
+  document.getElementById("hist-titulo").textContent = `HISTÓRICO — ${total} rodadas`;
+  const gh = document.getElementById("grid-hist");
+  if (total === 0) {
+    gh.innerHTML = '<div style="color:#333;font-size:11px;">Nenhuma rodada ainda.</div>';
+  } else {
+    gh.innerHTML = [...historico].reverse().slice(0,40).map(h =>
+      `<div class="hist-item${h.eTriplo?" triplo":""}">${h.dados.map(d=>FACES[d-1]).join("")}</div>`
+    ).join("");
+  }
+}
+
+function trocarAba(aba) {
+  document.getElementById("aba-dados").style.display = aba==="dados" ? "flex" : "none";
+  document.getElementById("aba-stats").style.display = aba==="stats" ? "flex" : "none";
+  document.querySelectorAll(".tab").forEach((t,i) => {
+    t.className = "tab" + ((i===0&&aba==="dados")||(i===1&&aba==="stats")?" ativo":"");
+  });
+  if (aba==="stats") renderStats();
+}
+
+// init
+renderSlots();
+renderHeader();
+</script>
+</body>
+</html>
